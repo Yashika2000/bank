@@ -1,0 +1,17 @@
+{
+  "name": "bank",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Shinrai Bank: a small practice online-banking app (React + Fastify + SQLite)",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:api": "pnpm --filter @bank/api dev",
+    "dev:web": "pnpm --filter @bank/web dev",
+    "seed": "pnpm --filter @bank/api seed",
+    "test": "pnpm --filter @bank/api test",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["better-sqlite3", "argon2", "esbuild"]
+  }
+}
