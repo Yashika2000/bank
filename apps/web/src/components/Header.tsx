@@ -97,9 +97,9 @@ export function Header({ me }: { me: MeResponse }) {
   return (
     <header className="header">
       <div className="header-inner">
-        <Link to="/dashboard" className="logo">
+        <Link to="/dashboard" className="logo" aria-label="Shinrai Bank dashboard">
           <span className="logo-mark" aria-hidden="true" />
-          Shinrai Bank
+          Shinrai <span className="brand-bank">Bank</span>
         </Link>
         <nav aria-label="Main" className="main-nav">
           <NavLink to="/dashboard">Dashboard</NavLink>
@@ -108,7 +108,10 @@ export function Header({ me }: { me: MeResponse }) {
         </nav>
         <div className="header-right">
           <NotificationBell initialUnread={me.unreadCount} />
-          <span className="user-name">{me.user.fullName}</span>
+          <NavLink to="/profile" className="profile-link" aria-label={`Your profile, ${me.user.fullName}`}>
+            <span className="profile-avatar" aria-hidden="true">{me.user.fullName.trim().split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}</span>
+            <span className="user-name">{me.user.fullName}</span>
+          </NavLink>
           <button type="button" className="link-button" onClick={onLogout}>
             Log out
           </button>

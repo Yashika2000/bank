@@ -1,9 +1,10 @@
 ﻿import { Link, useOutletContext } from "react-router-dom";
 import type { MeResponse } from "@bank/shared";
 import { NotificationNotice } from "../components/NotificationNotice";
+import { BalanceToggle, BalanceValue } from "../components/BalancePrivacy";
 import { useNotifications, useStatement } from "../hooks/queries";
 import { daysAgo } from "../lib/dates";
-import { formatDateTime, formatSignedYen, formatYen } from "../lib/format";
+import { formatDateTime, formatSignedYen } from "../lib/format";
 
 export default function Dashboard() {
   const me = useOutletContext<MeResponse>();
@@ -22,8 +23,8 @@ export default function Dashboard() {
       </div>
       <div className="dashboard-grid">
         <section className="balance-card" aria-label="Account summary">
-          <div className="balance-top"><p className="balance-label">Available balance</p><span className="balance-bank">SHINRAI</span></div>
-          <p className="balance-amount">{formatYen(me.account.balanceYen)}</p>
+          <div className="balance-top"><p className="balance-label">Available balance</p><BalanceToggle /></div>
+          <p className="balance-amount"><BalanceValue yen={me.account.balanceYen} /></p>
           <p className="balance-sub">Ordinary deposit account</p>
           <hr />
           <dl className="account-details">

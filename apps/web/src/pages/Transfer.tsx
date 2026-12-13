@@ -9,6 +9,7 @@ import { ApiError } from "../api/client";
 import { sendTransfer } from "../api/endpoints";
 import { useDialog } from "../components/DialogProvider";
 import { Field } from "../components/Field";
+import { BalanceToggle, BalanceValue, useBalancePrivacy } from "../components/BalancePrivacy";
 import { useLookup } from "../hooks/queries";
 import { describeError } from "../lib/errorText";
 import { formatDateTime, formatYen } from "../lib/format";
@@ -22,6 +23,7 @@ export default function Transfer() {
   const me = useOutletContext<MeResponse>();
   const { show } = useDialog();
   const qc = useQueryClient();
+  const { hidden: balancesHidden } = useBalancePrivacy();
   const [branch, setBranch] = useState(DEFAULT_BRANCH_CODE);
   const [number, setNumber] = useState("");
   const [amount, setAmount] = useState("");
@@ -79,7 +81,9 @@ export default function Transfer() {
         qc.invalidateQueries({ queryKey: ["notifications"] }),
       ]);
     } catch (err) {
-      const d = describeError(err);
+      const d = balancesHidden && err instanceof ApiError && err.code === "INSUFFICIENT_BALANCE"
+        ? { title: "Insufficient balance", message: "The transfer exceeds your available balance. Edit the amount and try again." }
+        : describeError(err);
       await show({ tone: "error", title: d.title, lines: d.message ? [d.message] : [], primaryLabel: "OK" });
     } finally {
       sendLock.current = false;
@@ -121,7 +125,7 @@ export default function Transfer() {
             <div><dt>Branch / account</dt><dd>{receipt.branch} / {receipt.accountNumber}</dd></div>
             <div><dt>Date and time (JST)</dt><dd>{formatDateTime(receipt.createdAt)}</dd></div>
             <div><dt>Reference number</dt><dd>{receipt.transferId}</dd></div>
-            <div><dt>Balance after transfer</dt><dd>{formatYen(receipt.balanceAfterYen)}</dd></div>
+            <div><dt>Balance after transfer</dt><dd><BalanceValue yen={receipt.balanceAfterYen} /></dd></div>
           </dl>
           <div className="receipt-actions"><Link to="/statement" className="btn btn-primary">View statement</Link><button type="button" className="btn" onClick={startAgain} disabled={sending}>Make another transfer</button></div>
         </section>
@@ -159,9 +163,9 @@ export default function Transfer() {
 
           <aside className="transfer-sidebar" aria-label="Transfer summary">
             <section className="transfer-source">
-              <p className="eyebrow">FROM YOUR ACCOUNT</p><h2>Ordinary deposit account</h2>
+              <div className="balance-top"><p className="eyebrow">FROM YOUR ACCOUNT</p><BalanceToggle /></div><h2>Ordinary deposit account</h2>
               <p className="source-account">{me.account.branchCode} / {me.account.accountNumber}</p>
-              <span className="balance-label">Available balance</span><p className="source-balance">{formatYen(me.account.balanceYen)}</p>
+              <span className="balance-label">Available balance</span><p className="source-balance"><BalanceValue yen={me.account.balanceYen} /></p>
             </section>
             <section className="dashboard-panel transfer-summary" aria-labelledby="summary-title">
               <h2 id="summary-title">{review ? "Ready to send?" : "Transfer summary"}</h2>
@@ -169,7 +173,7 @@ export default function Transfer() {
                 <div><dt>Recipient</dt><dd>{summaryHolder ?? "Not selected yet"}</dd></div>
                 {summaryHolder && <div><dt>Branch / account</dt><dd>{review?.input.toBranch ?? branch} / {review?.input.toAccountNumber ?? number}</dd></div>}
                 <div><dt>Transfer amount</dt><dd>{summaryAmount === null ? "—" : formatYen(summaryAmount)}</dd></div>
-                <div className="summary-total"><dt>Estimated balance after</dt><dd>{summaryAmount === null || summaryAmount > me.account.balanceYen ? "—" : formatYen(me.account.balanceYen - summaryAmount)}</dd></div>
+                <div className="summary-total"><dt>Estimated balance after</dt><dd>{summaryAmount === null || summaryAmount > me.account.balanceYen ? "—" : <BalanceValue yen={me.account.balanceYen - summaryAmount} />}</dd></div>
               </dl>
               <p className="transfer-guidance">{review ? "Sending will move the amount shown above. Check the recipient’s name and account number carefully." : "You’ll review these details before any money is sent."}</p>
               <button type="submit" className="btn btn-primary btn-block" disabled={sending || (!review && validBranch && validNumber && lookup.isPending)}>{sending ? "Sending transfer…" : review ? `Send ${formatYen(review.input.amountYen)}` : "Review transfer"}</button>

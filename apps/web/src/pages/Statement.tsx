@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useStatement } from "../hooks/queries";
 import { daysAgo } from "../lib/dates";
 import { formatDateTime, formatYen } from "../lib/format";
+import { BalanceToggle, BalanceValue } from "../components/BalancePrivacy";
 
 const PERIODS = [
   { label: "Last 7 days", days: 7 },
@@ -22,7 +23,8 @@ export default function Statement() {
     <>
       <div className="title-row">
         <h1>Account statement</h1>
-        <div>
+        <div className="statement-controls">
+          <BalanceToggle />
           <label htmlFor="period" className="visually-hidden">
             Period
           </label>
@@ -74,7 +76,7 @@ export default function Statement() {
                     <td className="tx-title">{t.description}</td>
                     <td className="num amount-out">{t.withdrawalYen !== null ? formatYen(t.withdrawalYen) : ""}</td>
                     <td className="num amount-in">{t.depositYen !== null ? formatYen(t.depositYen) : ""}</td>
-                    <td className="num muted">{formatYen(t.balanceYen)}</td>
+                    <td className="num muted"><BalanceValue yen={t.balanceYen} /></td>
                   </tr>
                 ))}
               </tbody>

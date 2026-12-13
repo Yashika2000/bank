@@ -2,6 +2,7 @@ import { Navigate, Outlet } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { useMe } from "../hooks/queries";
 import { Header } from "./Header";
+import { BalancePrivacyProvider } from "./BalancePrivacy";
 
 // Wraps every page that needs a login. No session -> send the user to the login page.
 export function ProtectedLayout() {
@@ -24,11 +25,11 @@ export function ProtectedLayout() {
   }
 
   return (
-    <>
+    <BalancePrivacyProvider key={me.data.user.username} username={me.data.user.username}>
       <Header me={me.data} />
       <main className="page">
         <Outlet context={me.data} />
       </main>
-    </>
+    </BalancePrivacyProvider>
   );
 }

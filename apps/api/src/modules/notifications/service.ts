@@ -1,6 +1,7 @@
 import type { NotificationsResponse, NotificationType } from "@bank/shared";
 import type { Db } from "../../db/connection.js";
 import { nowIso, toJst } from "../../lib/time.js";
+import { AppError } from "../../lib/errors.js";
 
 export function insertNotification(
   db: Db,
@@ -54,4 +55,10 @@ export function markAllRead(db: Db, userId: number): void {
     nowIso(),
     userId,
   );
+}
+
+export function setNotificationRead(db: Db, userId: number, notificationId: number, read: boolean): void {
+  const result = db.prepare(`UPDATE notifications SET read_at = ? WHERE id = ? AND user_id = ?`)
+    .run(read ? nowIso() : null, notificationId, userId);
+  if (result.changes === 0) throw new AppError("NOT_FOUND");
 }

@@ -9,6 +9,11 @@ A small practice online-banking app. **Practice money only, not a real bank.**
 What you can do: open an account (starts with 10,000 yen), log in, see your balance, transfer to another
 account by branch code and account number, see an account statement, and get a bell notification when money arrives.
 
+The public home page introduces the demo and links to login and signup. Signed-in customers can open their
+profile from the header avatar; contact details are clearly labelled sample data. Balance visibility is saved
+per account in the current browser and applies across the dashboard, transfers, statements, and profile.
+Opening a notification marks that notice as unread; the bell also offers a separate "Mark all as read" action.
+
 ## 1. Install the tools
 
 - Node.js 22 or newer (`node --version`)
@@ -62,7 +67,7 @@ apps/web/src
   api/                  fetch wrapper and one function per endpoint
   components/           Header (with the bell), DialogProvider, Field, ProtectedLayout
   hooks/queries.ts      TanStack Query hooks (balance, notifications every 30 s, statement, lookup)
-  pages/                OpenAccount, Login, Dashboard, Transfer, Statement
+  pages/                Landing, OpenAccount, Login, Dashboard, Transfer, Statement, Profile
   lib/                  formatYen, dates, idempotency key, error text
 ```
 

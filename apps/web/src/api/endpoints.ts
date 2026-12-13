@@ -38,3 +38,5 @@ export function getStatement(p: StatementParams) {
 
 export const getNotifications = () => api<NotificationsResponse>("/notifications");
 export const readAllNotifications = () => api<void>("/notifications/read-all", { method: "POST" });
+export const setNotificationRead = (id: number, read: boolean) =>
+  api<void>(`/notifications/${id}/read-state`, { method: "POST", body: { read } });
