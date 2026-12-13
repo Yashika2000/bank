@@ -2,6 +2,7 @@ import Fastify from "fastify";
 import cookie from "@fastify/cookie";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
+import webRoutes from "./modules/web/routes.js";
 import { ZodError } from "zod";
 import type { Db } from "./db/connection.js";
 import { AppError } from "./lib/errors.js";
@@ -15,6 +16,7 @@ export interface AppOptions {
   db: Db;
   rateLimit?: boolean; // turn on per-address limits (off in tests)
   logger?: boolean;
+  webRoot?: string; // Vite's production output; omitted for API-only development and tests.
 }
 
 const isZodError = (e: unknown): e is ZodError =>
@@ -29,6 +31,10 @@ export function buildApp(opts: AppOptions) {
   app.register(cookie);
   if (useRateLimit) app.register(rateLimit, { global: false });
   app.decorateRequest("user", null);
+
+  if (opts.webRoot) {
+    app.register(webRoutes, { webRoot: opts.webRoot });
+  }
 
   // Every error leaves the API in the same shape: { code, message, details? }
   app.setErrorHandler((error: unknown, req, reply) => {

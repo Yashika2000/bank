@@ -16,7 +16,7 @@ Opening a notification marks that notice as unread; the bell also offers a separ
 
 ## 1. Install the tools
 
-- Node.js 22 or newer (`node --version`)
+- Node.js 24 (`node --version`)
 - pnpm (see https://pnpm.io/installation), then `pnpm --version`
 
 ## 2. Install and run
@@ -33,6 +33,25 @@ Open http://localhost:5173. If you ran the seed, log in as `aiko` with password 
 (the seed prints every account number, so you can transfer between the demo users).
 
 The database is the file `apps/api/bank.db`. Delete it to start from scratch.
+
+### Deploy the complete website on Render
+
+Use a Node Web Service with the repository root as its root directory:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `pnpm install --frozen-lockfile --prod=false && pnpm build` |
+| Start command | `pnpm start` |
+| Health check path | `/api/health` |
+| Environment | `NODE_ENV=production`, `HOST=0.0.0.0` |
+
+The build creates `apps/web/dist`. The API serves the built website at `/`, its assets at `/assets/`,
+and the API under `/api/` on the same domain. Direct links such as `/login` and `/dashboard` work too.
+Production startup fails with a clear message if the website build is missing. Render supplies `PORT`.
+If a `NODE_VERSION` override is already set in Render, set it to `24` to match the project runtime.
+
+SQLite uses the local filesystem. To retain demo accounts across redeploys, use a persistent disk and
+set `DB_PATH` to a file on that disk (for example `/var/data/bank.db` for a disk mounted at `/var/data`).
 
 ## 3. Tests and type checks
 
